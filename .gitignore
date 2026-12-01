@@ -34,5 +34,5 @@
 .kittify/sync-state.json
 .kittify/workspaces/
 .worktrees/
-kitty-ops/ops-index.jsonl
+kitty-ops/
 kitty-specs/*/.kittify/dossiers/

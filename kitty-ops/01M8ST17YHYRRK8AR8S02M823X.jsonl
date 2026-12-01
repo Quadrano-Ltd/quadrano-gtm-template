@@ -1,5 +1,0 @@
-{"event": "started", "invocation_id": "01M8ST17YHYRRK8AR8S02M823X", "profile_id": "architect-alphonso", "action": "audit", "request_text": "spec kitty: amend the charter for Console output format v2 \u2014 briefing follows", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "d1f38372ec3ff467", "governance_context_available": true, "started_at": "2026-12-01T22:01:39.252517+00:00", "model_id": "claude-opus-4-6"}
-{"event": "completed", "invocation_id": "01M8ST17YHYRRK8AR8S02M823X", "completed_at": "2026-12-01T22:04:56.486043+00:00", "outcome": "done", "closed_by": "agent"}
-{"event": "artifact_link", "invocation_id": "01M8ST17YHYRRK8AR8S02M823X", "at": "2026-12-01T22:04:56.486043+00:00", "kind": "artifact", "ref": ".kittify\\charter\\charter.md"}
-{"event": "artifact_link", "invocation_id": "01M8ST17YHYRRK8AR8S02M823X", "at": "2026-12-01T22:04:56.503397+00:00", "kind": "artifact", "ref": ".kittify\\charter\\charter.yaml"}
-{"event": "commit_link", "invocation_id": "01M8ST17YHYRRK8AR8S02M823X", "at": "2026-12-01T22:04:56.506851+00:00", "sha": "8e700aa"}

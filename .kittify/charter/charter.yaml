@@ -95,14 +95,19 @@ directives:
   - id: QDR-006
     title: Published-artefact contract dependency
     description: >-
-      The template depends only on the frozen published-artefact contract v1.0
-      (signed off 2026-10-23), not on how quadrano.com is built. The contract
-      fixes: the URL scheme https://cdn.quadrano.com/v1/{specId}.js and
-      /v1/{specId}/{version}.js; the specId format (12 characters of lowercase
-      base32); the window._quadrano config global and its four fields; Console
-      output format v1; and the runtime guarantees G-1 to G-12. This repo must
-      not redefine any of them. Changing the contract is a major amendment with
-      Product Owner sign-off; until then it is the shape of truth.
+      The template depends only on the frozen published-artefact contract
+      version 1.2 (signed off 2026-12-01), and on two quadrano-web QDR-006
+      rules that the contract references but does not promise; not on how
+      quadrano.com is built. The contract fixes: the window._quadrano config
+      global and its four fields; Console output format v2; and the runtime
+      guarantees G-1 to G-12. quadrano-web's own QDR-006 (listed in contract
+      section 2.2 as not contract) fixes the CDN URL scheme
+      https://cdn.quadrano.com/v1/{specId}.js and /v1/{specId}/{version}.js,
+      and the specId format (12 characters of lowercase base32, implemented
+      once by @quadrano/schema). This repo must not redefine any of them. A new
+      contract version, or a change to either quadrano-web rule, needs a major
+      amendment with Product Owner sign-off before the template follows it;
+      until then they are the shape of truth.
     severity: error
   - id: QDR-007
     title: Template tests

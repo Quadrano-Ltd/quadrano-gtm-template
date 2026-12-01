@@ -1,6 +1,6 @@
 # quadrano-gtm-template Charter
 
-**Version 1.0.0** · adopted 2026-10-25 · ratified when merged to `main` · see the [amendment log](#amendment-log)
+**Version 2.0.0** · adopted 2026-10-25 · amended 2026-12-01 · ratified when merged to `main` · see the [amendment log](#amendment-log)
 
 This Charter is the rulebook for all work in `quadrano-gtm-template`. Where the Charter and anyone's habits disagree, the Charter wins.
 
@@ -16,7 +16,7 @@ It comes in two parts that must always agree:
 - The template asks for the least privilege in GTM's sandbox (QDR-003): `inject_script` limited to `https://cdn.quadrano.com/v1/*`, `access_globals` limited to writing `_quadrano`, and `logging` in debug mode only — each with a written justification in the README.
 - Every push passes the minimal gates (QDR-004): template tests, no secrets, provenance, in that order. Nothing heavier is required here.
 - No secrets in the repo (QDR-005): no GTM container IDs, keys or tokens in code, config, tests or commits.
-- The template depends only on the frozen published-artefact contract (QDR-006); changing the contract is a major amendment with Product Owner sign-off.
+- The template depends only on the frozen published-artefact contract, version 1.2, and on the CDN URL scheme and spec-ID format from quadrano-web's QDR-006 (QDR-006); a change to any of them is a major amendment with Product Owner sign-off.
 - The `.tpl` carries template tests — at least one success and one failure or edge case per behaviour (QDR-007).
 - If the Charter doesn't cover it, stop and ask the Product Owner (QDR-011); after three failed fix attempts, block the work package with a structured report.
 
@@ -59,9 +59,9 @@ The template runs inside customers' GTM containers under GTM's sandbox, so it as
 |---|---|---|
 | `inject_script` | `https://cdn.quadrano.com/v1/*` | The template loads the hosted bundle for the chosen spec ID and nothing else; the origin is pinned to the CDN so no other script can be injected. |
 | `access_globals` | writing `_quadrano` | The template sets the config global `window._quadrano` and nothing else; it reads and writes no other global. |
-| `logging` | debug only | Diagnostic messages go to GTM's debug log, never to the customer's Console output, which belongs to the runtime's format v1. |
+| `logging` | debug only | Diagnostic messages go to GTM's debug log, never to the customer's Console output, which belongs to the runtime's format v2. |
 
-The template writes `window._quadrano` exactly once with the four contract fields only, in the order `specId`, `mode`, `dataLayerName`, `logLevel` (`mode` is always `'console'`), then injects `https://cdn.quadrano.com/v1/{specId}.js`. The spec-ID field is validated as 12 characters of lowercase base32 (`a`–`z`, `2`–`7`) — the contract's format, implemented once by `@quadrano/schema`. No permission beyond these three, and no change to them, without an amendment.
+The template writes `window._quadrano` exactly once with the four contract fields only, in the order `specId`, `mode`, `dataLayerName`, `logLevel` (`mode` is always `'console'`), then injects `https://cdn.quadrano.com/v1/{specId}.js`. The spec-ID field is validated as 12 characters of lowercase base32 (`a`–`z`, `2`–`7`) — the format quadrano-web's QDR-006 fixes, implemented once by `@quadrano/schema`. No permission beyond these three, and no change to them, without an amendment.
 
 ## Quality gates (QDR-004)
 
@@ -79,15 +79,20 @@ No GTM container ID, API key, token or other secret appears in code, config file
 
 ## Published-artefact contract dependency (QDR-006)
 
-The template depends only on the frozen published-artefact contract v1.0 (signed off 2026-10-23), not on how `quadrano.com` is built — those are separate repos and may change underneath us. The contract fixes:
+The template depends only on the frozen published-artefact contract, version 1.2 (signed off 2026-12-01), and on two quadrano-web rules that the contract references but does not promise. It does not depend on how `quadrano.com` is built — those are separate repos and may change underneath us.
 
-- the URL scheme `https://cdn.quadrano.com/v1/{specId}.js` and `/v1/{specId}/{version}.js`
-- the `specId` format: 12 characters of lowercase base32 (`a`–`z`, `2`–`7`)
+The contract fixes:
+
 - the `window._quadrano` config global and its four fields: `specId`, `mode` (`'console'`), `dataLayerName`, `logLevel`
-- Console output format v1: every message, level and rendering rule
+- Console output format v2: every message, level and rendering rule
 - the runtime guarantees G-1 to G-12 (never throws, pass-through, no mutation, no network, idempotent install, second-Specification warning, one global, config fallbacks, missing data layer, replay order, snippet/hosted agreement, nonce)
 
-This repo must not redefine any of them. Changing the contract is a **major** amendment with Product Owner sign-off. Until then it is the shape of truth.
+quadrano-web's own QDR-006 (a rule in that repo's Charter, not this one) fixes the following. The contract's §2.2 lists them as "Not covered — deliberately", so they are not contract text:
+
+- the CDN URL scheme `https://cdn.quadrano.com/v1/{specId}.js` and `/v1/{specId}/{version}.js`, delivered by M05
+- the `specId` format: 12 characters of lowercase base32 (`a`–`z`, `2`–`7`), implemented once by `@quadrano/schema`
+
+This repo must not redefine any of them. A new contract version, or a change to either quadrano-web rule, needs a **major** amendment here with Product Owner sign-off before the template follows it. Until then they are the shape of truth.
 
 ## Template tests (QDR-007)
 
@@ -161,7 +166,7 @@ Implementers check every item before moving a work package to review. Reviewers 
 3. **Provenance:** nothing copied from a non-public source, and no prior venture named anywhere in the diff or the commit messages (QDR-001).
 4. **No secrets:** no GTM container ID or keys in code, config, tests or commits; they live in environment/secret values (QDR-005).
 5. **Sandbox:** permissions are exactly `inject_script` (`https://cdn.quadrano.com/v1/*`), `access_globals` (write `_quadrano` only) and `logging` (debug only), each justified in the README; `window._quadrano` is written once with the four contract fields in order (QDR-003).
-6. **Contract:** nothing in the published-artefact contract changed; the spec-ID validation and config global match contract v1.0 (QDR-006).
+6. **Contract:** nothing in the published-artefact contract changed; the config global matches contract 1.2, and the spec-ID validation and injected URL match the `specId` format and CDN URL scheme from quadrano-web's QDR-006 (QDR-006).
 7. **Template tests:** each behaviour has at least one success and one failure or edge case, and each required assertion has a recorded deliberate-break pairing (QDR-007, QDR-008).
 8. **Terminology:** the Terminology Canon is used exactly; no new synonyms (QDR-010).
 9. **Commits:** Conventional Commits scoped to the work package, with the `Agent:` trailer; atomic; no blanket staging (QDR-009).
@@ -169,7 +174,7 @@ Implementers check every item before moving a work package to review. Reviewers 
 ## Regression Vigilance
 
 - **Never weaken a test to pass.** A failing test means either the change is wrong or a requirement changed. Escalate if it's the latter.
-- **Guard the published-artefact contract.** It is frozen; every template change is checked against the contract's URL scheme, spec-ID format, config global and Console output format v1 (QDR-006).
+- **Guard the published-artefact contract.** It is frozen; every template change is checked against the contract's config global and Console output format v2, and against the CDN URL scheme and spec-ID format from quadrano-web's QDR-006 (QDR-006).
 - **Guard the sandbox.** A permission that grows beyond the three named grants, or a `window._quadrano` write that drifts from the four contract fields, is a regression and a potential break for every container in the field.
 - **Terminology cutovers are bulk edits.** Renaming a canonical term follows Spec Kitty's bulk-edit occurrence classification, and covers the `.tpl`, README, CHANGELOG and the glossary in one mission. A half-renamed term is a regression.
 - **Bugs get a test first.** A fixed defect gets a template test that failed before the fix. If a class of defect recurs, close it by construction (a field-validation rule, a permission check) rather than patching each case.
@@ -183,7 +188,7 @@ Written rules alone don't reliably change agent behaviour, so wherever possible 
 | Quality gates (QDR-004), template tests (QDR-007), provenance (QDR-001) | The gate runner — the single entry point fixed at specification time and recorded in `AGENTS.md`, plus a git pre-push hook / CI once the tooling is established. The provenance denylist lives outside the repository and the check fails closed when it is missing. |
 | No secrets (QDR-005) | The no-secrets gate, environment/secret values for real credentials, and Code Review Checklist item 4. |
 | Sandbox constraints (QDR-003) | The `.tpl`'s `metadata.yaml` permission declarations, the written justifications in the README, and template tests that assert the three grants; Code Review Checklist item 5. |
-| Published-artefact contract (QDR-006) | The frozen contract v1.0; template tests and Code Review Checklist item 6; Product Owner sign-off for any change. |
+| Published-artefact contract (QDR-006) | The frozen contract 1.2, plus the CDN URL scheme and spec-ID format from quadrano-web's QDR-006; template tests and Code Review Checklist item 6; Product Owner sign-off for any change. |
 | Repo shape, licence and scope (QDR-002) | The Apache-2.0 LICENSE, the fixed file set (`template.tpl`, `metadata.yaml`, tests, README, CHANGELOG), Code Review Checklist item 2, and review — anything new needs a Charter amendment. |
 | Verification discipline (QDR-008), escalation (QDR-011) | The *Code Review Checklist* and *Regression Vigilance* sections above, which Spec Kitty injects into implement and review prompts. |
 | Commits, branches and releases (QDR-009) | Git branch protection on `main`, Conventional Commits, SemVer tags, and review. |
@@ -208,3 +213,4 @@ Written rules alone don't reliably change agent behaviour, so wherever possible 
 | Version | Date | Type | Summary |
 |---|---|---|---|
 | 1.0.0 | 2026-10-25 | — | Initial Charter: roles, provenance, repo shape/licence/scope, GTM sandbox constraints, quality gates, no secrets, published-artefact contract dependency, template tests, verification and evidence, Terminology Canon (six canonical terms plus GTM Custom HTML, snippet, container), commits/branches/releases, escalation, enforcement mechanisms and amendment process |
+| 2.0.0 | 2026-12-01 | Major | QDR-006 moves to published-artefact contract 1.2 (signed off 2026-12-01) and Console output format v2 (quadrano-web#69). Format v1 and contract 1.0 are not kept as accepted alternatives: no one but the Product Owner used format v1. Contracts 1.1 and 1.2 change nothing the template relies on: the config global keeps the same four fields in the same order, `__q` and `__qw` are runtime state the template never writes, G-1 to G-12 are unchanged, and the template writes nothing to the Console. Also corrects a mismatch carried since 1.0.0: the CDN URL scheme and `specId` format are quadrano-web QDR-006 rules that contract §2.2 references but does not promise, so the Policy Summary, QDR-006, QDR-003's spec-ID sentence, checklist item 6, Regression Vigilance and the enforcement table now name them as such; the rules themselves are unchanged. Enforcing mechanism: unchanged. The contract reference in Code Review Checklist item 6 and in the enforcement table is the mechanism, and it moves with the text in this amendment. |
